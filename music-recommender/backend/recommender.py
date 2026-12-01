@@ -126,7 +126,9 @@ class MusicRecommender:
         4. Popularity      — Spotify popularity score boost
     """
 
-    def __init__(self, model_dir: str = "models"):
+    def __init__(self, model_dir: Optional[str] = None):
+        if model_dir is None:
+            model_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
         self.model_dir = model_dir
 
         # Spotify / content layer

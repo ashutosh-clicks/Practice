@@ -13,7 +13,9 @@ from typing import Optional
 
 
 class AlbumArtManager:
-    def __init__(self, cache_file: str = "models/album_art_cache.json"):
+    def __init__(self, cache_file: Optional[str] = None):
+        if cache_file is None:
+            cache_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "album_art_cache.json")
         self.cache_file = cache_file
         self.cache: dict[str, dict] = {}
         self.lock = threading.Lock()
@@ -90,7 +92,7 @@ class AlbumArtManager:
                 })
                 req = urllib.request.Request(
                     f"https://ws.audioscrobbler.com/2.0/?{params}",
-                    headers={"User-Agent": "MusicMind-ML/1.0"},
+                    headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"},
                 )
                 with urllib.request.urlopen(req, timeout=4) as res:
                     data = json.loads(res.read().decode("utf-8"))
@@ -116,7 +118,7 @@ class AlbumArtManager:
                     })
                     req = urllib.request.Request(
                         f"https://ws.audioscrobbler.com/2.0/?{params}",
-                        headers={"User-Agent": "MusicMind-ML/1.0"},
+                        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"},
                     )
                     with urllib.request.urlopen(req, timeout=4) as res:
                         data = json.loads(res.read().decode("utf-8"))
@@ -138,7 +140,7 @@ class AlbumArtManager:
             })
             req = urllib.request.Request(
                 f"https://itunes.apple.com/search?{params}",
-                headers={"User-Agent": "MusicMind-ML/1.0"},
+                headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"},
             )
             with urllib.request.urlopen(req, timeout=4) as res:
                 data = json.loads(res.read().decode("utf-8"))

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Mood & Context-Aware Engine
 Based on Russell's Circumplex Model of Affect for mood mapping.
 Provides activity-specific audio feature target profiles.
@@ -13,27 +13,24 @@ from sklearn.preprocessing import MinMaxScaler
 from typing import Optional
 
 
-# ──────────────────────────────────────────────
-# Mood Quadrants  (Russell's Circumplex Model)
-# ──────────────────────────────────────────────
 @dataclass
 class MoodQuadrant:
     key: str
     name: str
-    emoji: str
     valence_min: float
     valence_max: float
     energy_min: float
     energy_max: float
     description: str
+    emoji: str = ""
 
 
 MOOD_QUADRANTS: list[MoodQuadrant] = [
-    MoodQuadrant("happy",    "Happy / Euphoric",  "😊", 0.6, 1.0, 0.6, 1.0, "Upbeat, positive, and energetic"),
-    MoodQuadrant("calm",     "Calm / Peaceful",   "😌", 0.6, 1.0, 0.0, 0.4, "Relaxed, content, and mellow"),
-    MoodQuadrant("sad",      "Sad / Melancholic", "😔", 0.0, 0.4, 0.0, 0.4, "Reflective, emotional, subdued"),
-    MoodQuadrant("intense",  "Angry / Intense",   "😤", 0.0, 0.4, 0.6, 1.0, "High energy, dark, or aggressive"),
-    MoodQuadrant("neutral",  "Neutral",           "😐", 0.4, 0.6, 0.4, 0.6, "Balanced, neither too high nor too low"),
+    MoodQuadrant("happy",   "Happy / Euphoric",  0.6, 1.0, 0.6, 1.0, "Upbeat, positive, and energetic"),
+    MoodQuadrant("calm",    "Calm / Peaceful",   0.6, 1.0, 0.0, 0.4, "Relaxed, content, and mellow"),
+    MoodQuadrant("sad",     "Sad / Melancholic", 0.0, 0.4, 0.0, 0.4, "Reflective, emotional, subdued"),
+    MoodQuadrant("intense", "Angry / Intense",   0.0, 0.4, 0.6, 1.0, "High energy, dark, or aggressive"),
+    MoodQuadrant("neutral", "Neutral",           0.4, 0.6, 0.4, 0.6, "Balanced, neither too high nor too low"),
 ]
 
 MOOD_BY_KEY: dict[str, MoodQuadrant] = {m.key: m for m in MOOD_QUADRANTS}
@@ -52,50 +49,50 @@ CONTEXT_FEATURE_COLS = [
 
 ACTIVITY_PROFILES: dict[str, dict] = {
     "focus": {
-        "name": "Deep Focus / Coding",
-        "emoji": "🎯",
-        "description": "Minimal distractions, maximum flow state",
-        "features": [0.35, 0.45, 0.55, 0.05, 0.35, 0.85, 0.10, 0.50, 0.45],
+        "name": "Deep Focus",
+        "emoji": "",
+        "description": "Low distraction, steady tempo instrumental music",
+        "features": [0.35, 0.40, 0.45, 0.04, 0.65, 0.75, 0.10, 0.35, 0.45],
     },
     "study": {
-        "name": "Studying",
-        "emoji": "📚",
-        "description": "Calm focus for reading and learning",
-        "features": [0.30, 0.35, 0.40, 0.04, 0.55, 0.75, 0.08, 0.45, 0.38],
+        "name": "Study / Reading",
+        "emoji": "",
+        "description": "Gentle acoustic and ambient soundscapes",
+        "features": [0.40, 0.35, 0.40, 0.04, 0.75, 0.60, 0.10, 0.40, 0.40],
     },
     "workout": {
         "name": "Workout / Gym",
-        "emoji": "💪",
-        "description": "High-intensity power tracks",
-        "features": [0.75, 0.90, 0.85, 0.15, 0.05, 0.15, 0.20, 0.75, 0.85],
+        "emoji": "",
+        "description": "High energy, fast tempo, heavy beats",
+        "features": [0.75, 0.88, 0.85, 0.10, 0.05, 0.05, 0.20, 0.70, 0.75],
     },
     "sleep": {
-        "name": "Sleep / Wind Down",
-        "emoji": "😴",
-        "description": "Gentle and soothing for rest",
-        "features": [0.25, 0.15, 0.25, 0.03, 0.80, 0.80, 0.05, 0.50, 0.20],
+        "name": "Sleep & Rest",
+        "emoji": "",
+        "description": "Very quiet, slow, highly acoustic or ambient",
+        "features": [0.20, 0.15, 0.20, 0.03, 0.88, 0.80, 0.08, 0.20, 0.25],
     },
     "party": {
-        "name": "Party / Social",
-        "emoji": "🎉",
-        "description": "High energy crowd-pleasers",
-        "features": [0.90, 0.85, 0.80, 0.20, 0.05, 0.05, 0.30, 0.90, 0.75],
+        "name": "Party & Celebration",
+        "emoji": "",
+        "description": "Extremely danceable, energetic, high valence",
+        "features": [0.85, 0.85, 0.80, 0.12, 0.08, 0.02, 0.25, 0.85, 0.70],
     },
     "meditation": {
-        "name": "Meditation / Relax",
-        "emoji": "🧘",
-        "description": "Ambient and mindful soundscapes",
-        "features": [0.20, 0.12, 0.20, 0.03, 0.85, 0.90, 0.05, 0.55, 0.15],
+        "name": "Meditation / Zen",
+        "emoji": "",
+        "description": "Slow, spacious, minimal rhythmic drive",
+        "features": [0.25, 0.20, 0.25, 0.04, 0.80, 0.85, 0.09, 0.30, 0.30],
     },
     "commute": {
         "name": "Commuting",
-        "emoji": "🚗",
+        "emoji": "",
         "description": "Upbeat tunes for the journey",
         "features": [0.65, 0.68, 0.70, 0.18, 0.20, 0.10, 0.20, 0.72, 0.60],
     },
     "creative": {
         "name": "Creative Work",
-        "emoji": "🎨",
+        "emoji": "",
         "description": "Inspiring tracks for creative flow",
         "features": [0.52, 0.55, 0.55, 0.07, 0.40, 0.50, 0.12, 0.68, 0.50],
     },
@@ -142,7 +139,7 @@ class ContextEngine:
 
     def get_activity_list(self) -> list[dict]:
         return [
-            {"key": k, "name": v["name"], "emoji": v["emoji"], "description": v["description"]}
+            {"key": k, "name": v["name"], "emoji": v.get("emoji", ""), "description": v["description"]}
             for k, v in ACTIVITY_PROFILES.items()
         ]
 
@@ -152,9 +149,9 @@ class ContextEngine:
                 "key": m.key,
                 "name": m.name,
                 "emoji": m.emoji,
-                "description": m.description,
                 "valence_range": [m.valence_min, m.valence_max],
                 "energy_range": [m.energy_min, m.energy_max],
+                "description": m.description,
             }
             for m in MOOD_QUADRANTS
         ]

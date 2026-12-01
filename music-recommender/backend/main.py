@@ -17,20 +17,22 @@ from lastfm_user import LastFmUserService
 
 
 # ── Singleton instances ───────────────────────────────────────
-recommender = MusicRecommender(model_dir="models")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_DIR = os.path.join(BASE_DIR, "models")
+recommender = MusicRecommender(model_dir=MODEL_DIR)
 lastfm_user_service = LastFmUserService(recommender=recommender)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Load trained models on startup."""
-    model_path = "models/kmeans.pkl"
+    model_path = os.path.join(MODEL_DIR, "kmeans.pkl")
     if os.path.exists(model_path):
-        print("Loading pre-trained models...")
+        print(f"Loading pre-trained models from {MODEL_DIR}...")
         recommender.load()
     else:
         print(
-            "\n⚠️  No trained models found.\n"
+            f"\n⚠️  No trained models found at {model_path}.\n"
             "   Run  python initialize.py  first to train and save models.\n"
         )
     yield
@@ -229,5 +231,11 @@ def get_user_profile(
         return data
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+
 
 
