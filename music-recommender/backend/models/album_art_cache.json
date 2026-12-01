@@ -3664,5 +3664,11 @@
     "source": "itunes_fallback",
     "artist": "Joe Jackson",
     "track": "A Slow Song"
+  },
+  "0VjIjW4GlUZAMYd2vXMi3b": {
+    "url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/61/e7/3f/61e73f94-018d-5f50-50ec-8521952bc72e/20UM1IM11629.rgb.jpg/600x600bb.jpg",
+    "source": "itunes_fallback",
+    "artist": "The Weeknd",
+    "track": "Blinding Lights"
   }
 }
