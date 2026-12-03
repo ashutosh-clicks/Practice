@@ -1,32 +1,51 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import RevisionNotes from "@/models/RevisionNotes";
+import Material from "@/models/Material";
 import Link from "next/link";
 import { StickyNote, CalendarDays } from "lucide-react";
 import { ShareButton } from "@/components/features/ShareButton";
+import { CreateStudyResourceButton } from "@/components/features/CreateStudyResourceButton";
 import mongoose from "mongoose";
 
 export const dynamic = "force-dynamic";
 
 export default async function NotesPage() {
-  const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id;
+  const session = await getActiveSession();
+  const userId = session.user.id;
   
   let notes: any[] = [];
+  let materials: { _id: string; title: string }[] = [];
   try {
     if (userId) {
       await connectMongo();
       const userObjectId = new mongoose.Types.ObjectId(userId);
 
-      notes = await RevisionNotes.find({ 
-        $or: [
-          { userId: userObjectId },
-          { sharedWith: userObjectId }
-        ]
-      })
-        .sort({ createdAt: -1 })
-        .lean();
+      const [fetchedNotes, fetchedMaterials] = await Promise.all([
+        RevisionNotes.find({ 
+          $or: [
+            { userId: userObjectId },
+            { sharedWith: userObjectId }
+          ]
+        })
+          .sort({ createdAt: -1 })
+          .lean(),
+        Material.find({
+          $or: [
+            { userId: userObjectId },
+            { sharedWith: userObjectId }
+          ]
+        })
+          .select("_id title")
+          .sort({ createdAt: -1 })
+          .lean(),
+      ]);
+
+      notes = fetchedNotes;
+      materials = fetchedMaterials.map((m: any) => ({
+        _id: m._id.toString(),
+        title: m.title,
+      }));
     }
   } catch (e) {
     console.error("Error fetching notes:", e);
@@ -36,11 +55,14 @@ export default async function NotesPage() {
 
   return (
     <div>
-      <header style={{ marginBottom: "var(--space-8)" }}>
-        <h1>Revision Notes</h1>
-        <p className="text-muted" style={{ marginTop: "var(--space-2)" }}>
-          {hasNotes ? 'Select a set of notes below to review key concepts.' : 'Concise, AI-generated revision notes to help you prepare for exams.'}
-        </p>
+      <header style={{ marginBottom: "var(--space-8)", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "var(--space-4)", flexWrap: "wrap" }}>
+        <div>
+          <h1>Revision Notes</h1>
+          <p className="text-muted" style={{ marginTop: "var(--space-2)" }}>
+            {hasNotes ? 'Select a set of notes below to review key concepts.' : 'Concise, AI-generated revision notes to help you prepare for exams.'}
+          </p>
+        </div>
+        <CreateStudyResourceButton resourceType="notes" materials={materials} />
       </header>
 
       {!hasNotes ? (

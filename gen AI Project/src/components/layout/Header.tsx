@@ -2,9 +2,8 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Search, X, LogOut, User as UserIcon } from "lucide-react";
+import { Search, X, User as UserIcon } from "lucide-react";
 import styles from "./Header.module.css";
-import { useSession } from "next-auth/react";
 
 interface SearchResult {
   _id: string;
@@ -14,16 +13,13 @@ interface SearchResult {
 }
 
 export function Header() {
-  const { data: session } = useSession();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   
-  const initials = session?.user?.name 
-    ? session.user.name.split(" ").map(n => n[0]).join("").toUpperCase().substring(0, 2)
-    : "U";
+  const initials = "S";
 
   const router = useRouter();
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -207,9 +203,6 @@ export function Header() {
               zIndex: 100,
               overflow: "hidden",
             }}>
-              <div style={{ padding: "var(--space-3) var(--space-4)", borderBottom: "1px solid var(--border-subtle)", fontSize: "var(--text-xs)", color: "var(--text-muted)", backgroundColor: "var(--surface)" }}>
-                {session?.user?.email}
-              </div>
               <button 
                 onClick={(e) => { e.stopPropagation(); router.push("/settings"); setIsProfileOpen(false); }}
                 style={{
@@ -220,7 +213,6 @@ export function Header() {
                   padding: "var(--space-3) var(--space-4)",
                   background: "none",
                   border: "none",
-                  borderBottom: "1px solid var(--border-subtle)",
                   cursor: "pointer",
                   textAlign: "left",
                   fontSize: "var(--text-sm)",
@@ -230,29 +222,7 @@ export function Header() {
                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
               >
                 <UserIcon size={16} />
-                Profile
-              </button>
-              
-              <button 
-                onClick={(e) => { e.stopPropagation(); router.push("/api/auth/signout"); setIsProfileOpen(false); }}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "var(--space-2)",
-                  width: "100%",
-                  padding: "var(--space-3) var(--space-4)",
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  fontSize: "var(--text-sm)",
-                  color: "#DC2626",
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "rgba(220, 38, 38, 0.05)"}
-                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
-              >
-                <LogOut size={16} />
-                Sign Out
+                Settings
               </button>
             </div>
           )}

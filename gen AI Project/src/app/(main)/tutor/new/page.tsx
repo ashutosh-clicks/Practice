@@ -1,9 +1,7 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import Material from "@/models/Material";
 import { TutorChat } from "@/components/features/TutorChat";
-import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import mongoose from "mongoose";
@@ -11,12 +9,8 @@ import mongoose from "mongoose";
 export const dynamic = "force-dynamic";
 
 export default async function NewTutorSessionPage() {
-  const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id;
-  
-  if (!session?.user) {
-    redirect("/login");
-  }
+  const session = await getActiveSession();
+  const userId = session.user.id;
 
   let materials: any[] = [];
   try {

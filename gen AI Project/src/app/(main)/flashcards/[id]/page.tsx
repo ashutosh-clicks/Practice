@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import FlashcardDeck from "@/models/FlashcardDeck";
 import FlashcardViewer from "@/components/features/FlashcardViewer";
@@ -10,16 +9,12 @@ import { ShareButton } from "@/components/features/ShareButton";
 
 export default async function FlashcardDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
-  const session = await getServerSession(authOptions);
-  
-  if (!session?.user) {
-    notFound();
-  }
+  const session = await getActiveSession();
 
   await connectMongo();
   const deck = await FlashcardDeck.findOne({ 
     _id: resolvedParams.id,
-    userId: (session.user as any).id
+    userId: session.user.id
   }).lean();
 
   if (!deck) {

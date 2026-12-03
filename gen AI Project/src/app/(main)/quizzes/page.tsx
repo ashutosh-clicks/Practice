@@ -1,32 +1,51 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import Quiz from "@/models/Quiz";
+import Material from "@/models/Material";
 import Link from "next/link";
 import { CheckSquare } from "lucide-react";
 import { ShareButton } from "@/components/features/ShareButton";
+import { CreateStudyResourceButton } from "@/components/features/CreateStudyResourceButton";
 import mongoose from "mongoose";
 
 export const dynamic = "force-dynamic";
 
 export default async function QuizzesPage() {
-  const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id;
+  const session = await getActiveSession();
+  const userId = session.user.id;
   
   let quizzes: any[] = [];
+  let materials: { _id: string; title: string }[] = [];
   try {
     if (userId) {
       await connectMongo();
       const userObjectId = new mongoose.Types.ObjectId(userId);
 
-      quizzes = await Quiz.find({ 
-        $or: [
-          { userId: userObjectId },
-          { sharedWith: userObjectId }
-        ]
-      })
-        .sort({ createdAt: -1 })
-        .lean();
+      const [fetchedQuizzes, fetchedMaterials] = await Promise.all([
+        Quiz.find({ 
+          $or: [
+            { userId: userObjectId },
+            { sharedWith: userObjectId }
+          ]
+        })
+          .sort({ createdAt: -1 })
+          .lean(),
+        Material.find({
+          $or: [
+            { userId: userObjectId },
+            { sharedWith: userObjectId }
+          ]
+        })
+          .select("_id title")
+          .sort({ createdAt: -1 })
+          .lean(),
+      ]);
+
+      quizzes = fetchedQuizzes;
+      materials = fetchedMaterials.map((m: any) => ({
+        _id: m._id.toString(),
+        title: m.title,
+      }));
     }
   } catch (e) {
     console.error("Error fetching quizzes:", e);
@@ -36,11 +55,14 @@ export default async function QuizzesPage() {
 
   return (
     <div>
-      <header style={{ marginBottom: "var(--space-8)" }}>
-        <h1>Quizzes</h1>
-        <p className="text-muted" style={{ marginTop: "var(--space-2)" }}>
-          {hasQuizzes ? 'Select a quiz below to test your knowledge.' : 'Test your knowledge with practice questions drawn directly from your notes.'}
-        </p>
+      <header style={{ marginBottom: "var(--space-8)", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "var(--space-4)", flexWrap: "wrap" }}>
+        <div>
+          <h1>Quizzes</h1>
+          <p className="text-muted" style={{ marginTop: "var(--space-2)" }}>
+            {hasQuizzes ? 'Select a quiz below to test your knowledge.' : 'Test your knowledge with practice questions drawn directly from your notes.'}
+          </p>
+        </div>
+        <CreateStudyResourceButton resourceType="quiz" materials={materials} />
       </header>
 
       {!hasQuizzes ? (

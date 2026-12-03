@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import RevisionNotes from "@/models/RevisionNotes";
 import { notFound } from "next/navigation";
@@ -10,12 +9,8 @@ import mongoose from "mongoose";
 
 export default async function NotesDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
-  const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id;
-  
-  if (!session?.user) {
-    notFound();
-  }
+  const session = await getActiveSession();
+  const userId = session.user.id;
 
   let notes: any = null;
   try {

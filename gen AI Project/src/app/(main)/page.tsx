@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import Material from "@/models/Material";
 import Quiz from "@/models/Quiz";
@@ -11,10 +10,10 @@ import mongoose from "mongoose";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id;
+  const session = await getActiveSession();
+  const userId = session.user.id;
   
-  const userFirstName = session?.user?.name ? session.user.name.split(' ')[0] : "Student";
+  const userFirstName = session.user.name ? session.user.name.split(' ')[0] : "Student";
   
   let recentMaterials: any[] = [];
   let recentQuizzes: any[] = [];

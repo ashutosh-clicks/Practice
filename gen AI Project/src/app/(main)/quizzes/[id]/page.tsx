@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import Quiz from "@/models/Quiz";
 import QuizViewer from "@/components/features/QuizViewer";
@@ -11,12 +10,8 @@ import mongoose from "mongoose";
 
 export default async function QuizDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
-  const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id;
-  
-  if (!session?.user) {
-    notFound();
-  }
+  const session = await getActiveSession();
+  const userId = session.user.id;
 
   let quiz: any = null;
   try {

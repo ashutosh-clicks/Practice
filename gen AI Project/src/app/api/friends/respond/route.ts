@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import Friendship from "@/models/Friendship";
 
 export async function PUT(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const session = await getActiveSession();
 
     const { requestId, action } = await req.json();
     if (!requestId || !["accepted", "declined"].includes(action)) {
@@ -15,7 +13,7 @@ export async function PUT(req: Request) {
     }
 
     await connectMongo();
-    const userId = (session.user as any).id;
+    const userId = session.user.id;
 
     const request = await Friendship.findOne({ _id: requestId, recipientId: userId, status: "pending" });
     if (!request) {

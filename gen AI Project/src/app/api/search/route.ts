@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import Material from "@/models/Material";
 import FlashcardDeck from "@/models/FlashcardDeck";
@@ -12,10 +11,7 @@ import mongoose from "mongoose";
 
 export async function GET(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const session = await getActiveSession();
 
     const { searchParams } = new URL(req.url);
     const query = searchParams.get("q")?.trim();
@@ -24,7 +20,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ results: [] });
     }
 
-    const userId = (session.user as any).id;
+    const userId = session.user.id;
     await connectMongo();
 
     const regex = new RegExp(query, "i");

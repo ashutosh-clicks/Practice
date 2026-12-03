@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import Material from "@/models/Material";
 import Quiz from "@/models/Quiz";
@@ -8,10 +7,7 @@ import { generateWithRetry, cleanJsonResponse } from "@/lib/gemini";
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const session = await getActiveSession();
 
     const { materialId } = await req.json();
 

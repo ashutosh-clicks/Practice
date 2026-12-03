@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import User from "@/models/User";
 import Friendship from "@/models/Friendship";
@@ -7,20 +6,16 @@ import Material from "@/models/Material";
 import FlashcardDeck from "@/models/FlashcardDeck";
 import Quiz from "@/models/Quiz";
 import RevisionNotes from "@/models/RevisionNotes";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, FileText, Layers, CheckSquare, StickyNote, CalendarDays, User as UserIcon } from "lucide-react";
 import mongoose from "mongoose";
 
 export default async function FriendProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id: friendId } = await params;
-  const session = await getServerSession(authOptions);
+  const session = await getActiveSession();
 
-  if (!session?.user) {
-    redirect("/login");
-  }
-
-  const myId = (session.user as any).id;
+  const myId = session.user.id;
   const friendObjectId = new mongoose.Types.ObjectId(friendId);
   const myObjectId = new mongoose.Types.ObjectId(myId);
 

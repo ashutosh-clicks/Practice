@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import Material from "@/models/Material";
 import FlashcardDeck from "@/models/FlashcardDeck";
@@ -11,8 +10,7 @@ import mongoose from "mongoose";
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const session = await getActiveSession();
 
     const { resourceId, resourceType, friendId } = await req.json();
     
@@ -21,7 +19,7 @@ export async function POST(req: Request) {
     }
 
     await connectMongo();
-    const userId = (session.user as any).id;
+    const userId = session.user.id;
     const friendObjectId = new mongoose.Types.ObjectId(friendId);
     const userObjectId = new mongoose.Types.ObjectId(userId);
 

@@ -1,6 +1,5 @@
 import UploadDocument from "@/components/features/UploadDocument";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import Material from "@/models/Material";
 import { FileText, CalendarDays } from "lucide-react";
@@ -11,8 +10,8 @@ import mongoose from "mongoose";
 export const dynamic = "force-dynamic";
 
 export default async function StudyMaterialsPage() {
-  const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id;
+  const session = await getActiveSession();
+  const userId = session.user.id;
   
   // Fetch materials for current user
   let materials: any[] = [];

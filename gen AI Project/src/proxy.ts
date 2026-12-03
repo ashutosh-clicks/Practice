@@ -1,25 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
 
-export async function proxy(request: NextRequest) {
-  const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Allow access to auth pages and API routes
-  if (pathname.startsWith("/login") || pathname.startsWith("/signup") || pathname.startsWith("/api")) {
-    // If user is already logged in and tries to visit login/signup, redirect to dashboard
-    if (token && (pathname.startsWith("/login") || pathname.startsWith("/signup"))) {
-      return NextResponse.redirect(new URL("/", request.url));
-    }
-    return NextResponse.next();
-  }
-
-  // Redirect unauthenticated users to login
-  if (!token) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(loginUrl);
+  if (pathname.startsWith("/login") || pathname.startsWith("/signup")) {
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
   return NextResponse.next();

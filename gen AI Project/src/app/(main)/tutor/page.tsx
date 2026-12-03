@@ -1,21 +1,15 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import ChatSession from "@/models/ChatSession";
 import Link from "next/link";
 import { Bot, Plus, ArrowRight, MessageSquare } from "lucide-react";
-import { redirect } from "next/navigation";
 import mongoose from "mongoose";
 
 export const dynamic = "force-dynamic";
 
 export default async function TutorDashboard() {
-  const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id;
-
-  if (!session?.user) {
-    redirect("/login");
-  }
+  const session = await getActiveSession();
+  const userId = session.user.id;
 
   let pastSessions: any[] = [];
   try {

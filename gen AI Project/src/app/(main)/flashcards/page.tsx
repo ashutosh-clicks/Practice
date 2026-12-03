@@ -1,32 +1,51 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import FlashcardDeck from "@/models/FlashcardDeck";
+import Material from "@/models/Material";
 import Link from "next/link";
 import { Layers } from "lucide-react";
 import { ShareButton } from "@/components/features/ShareButton";
+import { CreateStudyResourceButton } from "@/components/features/CreateStudyResourceButton";
 import mongoose from "mongoose";
 
 export const dynamic = "force-dynamic";
 
 export default async function FlashcardsPage() {
-  const session = await getServerSession(authOptions);
-  const userId = (session?.user as any)?.id;
+  const session = await getActiveSession();
+  const userId = session.user.id;
   
   let decks: any[] = [];
+  let materials: { _id: string; title: string }[] = [];
   try {
     if (userId) {
       await connectMongo();
       const userObjectId = new mongoose.Types.ObjectId(userId);
 
-      decks = await FlashcardDeck.find({ 
-        $or: [
-          { userId: userObjectId },
-          { sharedWith: userObjectId }
-        ]
-      })
-        .sort({ createdAt: -1 })
-        .lean();
+      const [fetchedDecks, fetchedMaterials] = await Promise.all([
+        FlashcardDeck.find({ 
+          $or: [
+            { userId: userObjectId },
+            { sharedWith: userObjectId }
+          ]
+        })
+          .sort({ createdAt: -1 })
+          .lean(),
+        Material.find({
+          $or: [
+            { userId: userObjectId },
+            { sharedWith: userObjectId }
+          ]
+        })
+          .select("_id title")
+          .sort({ createdAt: -1 })
+          .lean(),
+      ]);
+
+      decks = fetchedDecks;
+      materials = fetchedMaterials.map((m: any) => ({
+        _id: m._id.toString(),
+        title: m.title,
+      }));
     }
   } catch (e) {
     console.error("Error fetching decks:", e);
@@ -36,11 +55,14 @@ export default async function FlashcardsPage() {
 
   return (
     <div>
-      <header style={{ marginBottom: "var(--space-8)" }}>
-        <h1>Flashcards</h1>
-        <p className="text-muted" style={{ marginTop: "var(--space-2)" }}>
-          {hasDecks ? 'Select a flashcard deck below to begin studying.' : 'Review your AI-generated flashcards to master your study materials.'}
-        </p>
+      <header style={{ marginBottom: "var(--space-8)", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "var(--space-4)", flexWrap: "wrap" }}>
+        <div>
+          <h1>Flashcards</h1>
+          <p className="text-muted" style={{ marginTop: "var(--space-2)" }}>
+            {hasDecks ? 'Select a flashcard deck below to begin studying.' : 'Review your AI-generated flashcards to master your study materials.'}
+          </p>
+        </div>
+        <CreateStudyResourceButton resourceType="flashcards" materials={materials} />
       </header>
 
       {!hasDecks ? (

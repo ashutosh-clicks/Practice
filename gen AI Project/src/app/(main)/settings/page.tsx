@@ -1,18 +1,10 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { redirect } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft, User, Mail, LogOut } from "lucide-react";
+import { getActiveSession } from "@/lib/auth";
+import { User, Mail } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const session = await getServerSession(authOptions);
-  
-  if (!session?.user) {
-    redirect("/login");
-  }
-
+  const session = await getActiveSession();
   const user = session.user;
 
   return (
@@ -83,44 +75,6 @@ export default async function SettingsPage() {
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Sign Out Section */}
-        <section style={{
-          backgroundColor: "var(--surface-raised)",
-          borderRadius: "var(--radius-xl)",
-          border: "1px solid var(--border-color)",
-          boxShadow: "var(--shadow-sm)",
-          overflow: "hidden",
-        }}>
-          <div style={{
-            padding: "var(--space-4) var(--space-6)",
-            borderBottom: "1px solid var(--border-color)",
-          }}>
-            <h2 style={{ fontSize: "var(--text-lg)", fontWeight: "var(--weight-semibold)", margin: 0 }}>Account</h2>
-          </div>
-          <div style={{ padding: "var(--space-6)" }}>
-            <Link
-              href="/api/auth/signout"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "var(--space-2)",
-                padding: "var(--space-3) var(--space-5)",
-                backgroundColor: "rgba(220, 38, 38, 0.1)",
-                color: "#DC2626",
-                border: "1px solid rgba(220, 38, 38, 0.3)",
-                borderRadius: "var(--radius-md)",
-                fontSize: "var(--text-sm)",
-                fontWeight: "var(--weight-medium)",
-                textDecoration: "none",
-                transition: "all var(--dur-normal) var(--ease-out)",
-              }}
-            >
-              <LogOut size={16} />
-              Sign Out
-            </Link>
           </div>
         </section>
       </div>

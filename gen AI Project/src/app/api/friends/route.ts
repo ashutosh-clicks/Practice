@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getActiveSession } from "@/lib/auth";
 import connectMongo from "@/lib/mongodb";
 import Friendship from "@/models/Friendship";
 import User from "@/models/User";
 
 export async function GET(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const session = await getActiveSession();
 
     await connectMongo();
-    const userId = (session.user as any).id;
+    const userId = session.user.id;
 
     // Fetch accepted friendships
     const accepted = await Friendship.find({
@@ -60,14 +58,13 @@ export async function GET(req: Request) {
 // Send Friend Request
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const session = await getActiveSession();
 
     const { recipientId } = await req.json();
     if (!recipientId) return NextResponse.json({ error: "Recipient ID required" }, { status: 400 });
 
     await connectMongo();
-    const userId = (session.user as any).id;
+    const userId = session.user.id;
 
     if (userId === recipientId) {
       return NextResponse.json({ error: "Cannot send request to yourself" }, { status: 400 });
