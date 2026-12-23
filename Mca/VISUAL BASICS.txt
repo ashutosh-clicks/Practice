@@ -1,0 +1,72 @@
+Correlation
+
+Function cor(ByVal x As Range, ByVal y As Range) As Double
+Dim cell As Object
+Dim rowsX As Integer
+Dim rowsY As Integer
+Dim i As Long
+Dim n As Long
+Dim x_bar, y_bar, sumXY, sumX2, sumY2 As Double
+rowsX = Rows(x)
+rowsY = Rows(y)
+
+If rowsX = rowsY Then
+n = rowsX
+Else
+MsgBox "Series X and Y should have equal rows"
+Exit Function
+End If
+
+sumXY = 0
+sumX2 = 0
+sumY2 = 0
+
+x_bar = avg(x)
+y_bar = avg(y)
+
+MsgBox "x_bar=" & x_bar & "y_bar=" & y_bar
+
+For i = 1 To n
+sumXY = sumXY + ((x.Cells(i).Value - x_bar) * (y.Cells(i).Value - y_bar))
+sumX2 = sumX2 + ((x.Cells(i).Value - x_bar) ^ 2)
+sumY2 = sumY2 + ((y.Cells(i).Value - y_bar) ^ 2)
+MsgBox "sumXY " & sumXY & " sumx2= " & sumX2 & " sumY2= " & sumY2 & "Res Denom: " & ((sumX2 * sumY2))
+Next i
+cor = (sumXY) / (pows(sumX2 * sumY2, 0.2))
+End Function
+
+
+Sub Book1()
+MsgBox cor(Range("A1:A3"), Range("B1:B3"))
+End Sub
+
+
+REGRESSION
+
+Function regr(ByVal x as Range, ByVal y as Range) As Double
+Dim cell as Object
+Dim RangeX as Integer
+Dim RangeY as Integer
+Dim i as Long
+Dim n as Long
+Dim res(1 to 2) as Variable
+Dim x_bar,y_bar,sumXY,sumX2,b0,b as Double
+RangeX=count_rows(x)
+RangeY=count_rows(y)
+N=max(RangeX,RangeY)
+sumXY=0
+sumX2=0
+b0=0
+b=0
+x_bar=avg(x)
+y_bar=avg(y)
+for i=1 to n
+sumXY=sumXY+((x.Cells(i).Value)-x_bar*(y.Cells(i).Value)-y_bar))
+sumX2=sumX2+((x.Cells(i).Value)-x_bar)^2)
+Next i
+b=sumXY/sumX2
+b0=y_bar-(b*x_bar)
+res(1)=b0
+res(2)=b
+regr=res
+End Function

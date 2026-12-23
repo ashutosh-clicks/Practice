@@ -1,0 +1,8 @@
+C:\Users\asuso\Desktop\Github Repos\Practice\Mca\C codes
+
+gcc -o filename filename.c 
+filename
+
+Jupyter = ctrl +enter
+C = shift+ enter
+
