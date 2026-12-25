@@ -16,6 +16,7 @@ printf("\n %d is a prime number",i);
 else if(r>0)
 {
 printf("\n %d is not a prime number",i);
+
 }
 else
 {
@@ -32,6 +33,7 @@ for(int i=2;i<x;i++)
 if(x%i==0)
 {
 cnt=cnt+1;
+
 }
 }
 return cnt;

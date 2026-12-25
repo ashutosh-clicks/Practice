@@ -44,39 +44,39 @@ int main ()
 
 
 
-#include<stdio.h>
-int main ()
-{
-int choice,a,b,result;
-printf("Enter 2 numbers:\n");
-scanf("%d%d",&a,&b);
-printf("Choose one option:\n 1.Add\n 2.Subtract\n 3.Multiply\n 4.Divide\n\n);
-printf("Enter your choice:");
-scanf("%d",&choice);
-switch (choice)
-{
-case 1:
-result=a+b;
-printf("Result=%d\n",result);
-break;
+// #include<stdio.h>
+// int main ()
+// {
+// int choice,a,b,result;
+// printf("Enter 2 numbers:\n");
+// scanf("%d%d",&a,&b);
+// printf("Choose one option:\n 1.Add\n 2.Subtract\n 3.Multiply\n 4.Divide\n\n);
+// printf("Enter your choice:");
+// scanf("%d",&choice);
+// switch (choice)
+// {
+// case 1:
+// result=a+b;
+// printf("Result=%d\n",result);
+// break;
 
-case 2:
-result=a-b;
-printf("Result=%d\n",result);
-break;
+// case 2:
+// result=a-b;
+// printf("Result=%d\n",result);
+// break;
 
-case 3:
-result=a*b;
-printf("Result=%d\n",result);
-break;
+// case 3:
+// result=a*b;
+// printf("Result=%d\n",result);
+// break;
 
-case 4:
-result=a/b;
-printf("Result=%d\n",result);
-break;
+// case 4:
+// result=a/b;
+// printf("Result=%d\n",result);
+// break;
        
-default:
- printf("Invalid input please choose between 1-4");
-}
-return 0;
-}        
+// default:
+//  printf("Invalid input please choose between 1-4");
+// }
+// return 0;
+// }        

@@ -13,7 +13,7 @@ printf("\n values after swap\n");
 printf("a=%lf\t b=%lf", a,b);
 return 0;
 }
-void swap(doble x,double y)     //function declration by formal arguments
+void swap(double x,double y)     //function declration by formal arguments
 {
 double temp;
 temp=x;
